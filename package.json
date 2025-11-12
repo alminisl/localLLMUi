@@ -1,0 +1,34 @@
+{
+  "name": "local-llm-chatbot",
+  "version": "1.0.0",
+  "description": "Chatbot using LM Studio with web search capabilities",
+  "main": "server.js",
+  "scripts": {
+    "dev": "concurrently \"node server.js\" \"npm run dev:client\"",
+    "dev:server": "node server.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:lm": "node test-lmstudio.js"
+  },
+  "keywords": ["chatbot", "llm", "lm-studio", "search"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "openai": "^4.20.1",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5",
+    "node-fetch": "^2.7.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.8",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.4.0",
+    "concurrently": "^8.2.2"
+  }
+}

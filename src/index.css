@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom font will be added here later */
+/* @font-face {
+  font-family: 'YourCustomFont';
+  src: url('/fonts/YourFont.woff2') format('woff2');
+} */
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  /* Will use custom font once provided: font-family: 'YourCustomFont', sans-serif; */
+}
