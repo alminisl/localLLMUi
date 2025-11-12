@@ -130,7 +130,7 @@ async function generateResponse(messages, res, model) {
 
 // Main chat endpoint
 app.post("/api/chat", async (req, res) => {
-  const { message, conversationId, model } = req.body;
+  const { message, conversationId, model, webSearchEnabled = true } = req.body;
 
   if (!message) {
     return res.status(400).json({ error: "Message is required" });
@@ -156,30 +156,33 @@ app.post("/api/chat", async (req, res) => {
   history.push({ role: "user", content: message });
 
   try {
-    // Step 1: Check if search is needed
-    res.write(`data: ${JSON.stringify({ type: "status", status: "Analyzing query..." })}\n\n`);
-    const shouldSearch = await needsSearch(message, history, model);
-
     let searchContext = "";
     let sources = [];
 
-    if (shouldSearch) {
-      // Step 2: Perform search
-      res.write(`data: ${JSON.stringify({ type: "status", status: "Searching the web..." })}\n\n`);
-      const { results, error } = await searchBrave(message);
+    // Only check for search if web search is enabled
+    if (webSearchEnabled) {
+      // Step 1: Check if search is needed
+      res.write(`data: ${JSON.stringify({ type: "status", status: "Analyzing query..." })}\n\n`);
+      const shouldSearch = await needsSearch(message, history, model);
 
-      if (error) {
-        res.write(`data: ${JSON.stringify({ type: "warning", message: `Search failed: ${error}` })}\n\n`);
-      } else if (results.length > 0) {
-        sources = results;
-        searchContext = "\n\nHere are search results from the web (retrieved " + new Date().toISOString().split('T')[0] + "):\n\n" +
-          results.map((r, i) => `[${i + 1}] ${r.title}\n${r.description}\nSource: ${r.url}`).join("\n\n");
+      if (shouldSearch) {
+        // Step 2: Perform search
+        res.write(`data: ${JSON.stringify({ type: "status", status: "Searching the web..." })}\n\n`);
+        const { results, error } = await searchBrave(message);
 
-        res.write(`data: ${JSON.stringify({ type: "sources", sources })}\n\n`);
-        // Clear the "Searching" status
-        res.write(`data: ${JSON.stringify({ type: "status", status: "" })}\n\n`);
-      } else {
-        res.write(`data: ${JSON.stringify({ type: "warning", message: "No search results found" })}\n\n`);
+        if (error) {
+          res.write(`data: ${JSON.stringify({ type: "warning", message: `Search failed: ${error}` })}\n\n`);
+        } else if (results.length > 0) {
+          sources = results;
+          searchContext = "\n\nHere are search results from the web (retrieved " + new Date().toISOString().split('T')[0] + "):\n\n" +
+            results.map((r, i) => `[${i + 1}] ${r.title}\n${r.description}\nSource: ${r.url}`).join("\n\n");
+
+          res.write(`data: ${JSON.stringify({ type: "sources", sources })}\n\n`);
+          // Clear the "Searching" status
+          res.write(`data: ${JSON.stringify({ type: "status", status: "" })}\n\n`);
+        } else {
+          res.write(`data: ${JSON.stringify({ type: "warning", message: "No search results found" })}\n\n`);
+        }
       }
     }
 

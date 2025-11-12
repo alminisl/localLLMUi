@@ -7,7 +7,15 @@ function App() {
   const [status, setStatus] = useState('')
   const [connectionStatus, setConnectionStatus] = useState(null)
   const [availableModels, setAvailableModels] = useState([])
-  const [selectedModel, setSelectedModel] = useState('')
+  const [selectedModel, setSelectedModel] = useState(() => {
+    // Load from localStorage on mount
+    return localStorage.getItem('selectedModel') || ''
+  })
+  const [webSearchEnabled, setWebSearchEnabled] = useState(() => {
+    // Load from localStorage on mount, default to true
+    const saved = localStorage.getItem('webSearchEnabled')
+    return saved !== null ? saved === 'true' : true
+  })
   const messagesEndRef = useRef(null)
   const conversationId = useRef(Date.now().toString())
 
@@ -24,6 +32,18 @@ function App() {
   useEffect(() => {
     checkConnection()
   }, [])
+
+  // Save selected model to localStorage
+  useEffect(() => {
+    if (selectedModel) {
+      localStorage.setItem('selectedModel', selectedModel)
+    }
+  }, [selectedModel])
+
+  // Save web search setting to localStorage
+  useEffect(() => {
+    localStorage.setItem('webSearchEnabled', webSearchEnabled.toString())
+  }, [webSearchEnabled])
 
   const checkConnection = async () => {
     try {
@@ -65,7 +85,8 @@ function App() {
         body: JSON.stringify({
           message: userMessage,
           conversationId: conversationId.current,
-          model: selectedModel
+          model: selectedModel,
+          webSearchEnabled: webSearchEnabled
         })
       })
 
@@ -166,6 +187,18 @@ function App() {
                   </span>
                 </div>
               )}
+              {/* Web Search Toggle */}
+              <button
+                onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                className={`px-4 py-2 text-sm rounded-lg transition-colors ${
+                  webSearchEnabled
+                    ? 'bg-green-600 text-white hover:bg-green-700'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+                disabled={isLoading}
+              >
+                {webSearchEnabled ? '🔍 Search: ON' : 'Search: OFF'}
+              </button>
               <button
                 onClick={clearChat}
                 className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
