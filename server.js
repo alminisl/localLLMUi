@@ -232,10 +232,13 @@ app.post("/api/clear", (req, res) => {
 app.get("/api/models", async (req, res) => {
   try {
     const modelsList = await openai.models.list();
-    const models = modelsList.data.map(model => ({
-      id: model.id,
-      name: model.id.split('/').pop() || model.id, // Extract friendly name
-    }));
+    const models = modelsList.data
+      // Filter out embedding models
+      .filter(model => !model.id.toLowerCase().includes('embed'))
+      .map(model => ({
+        id: model.id,
+        name: model.id.split('/').pop() || model.id, // Extract friendly name
+      }));
     res.json({ models });
   } catch (error) {
     res.status(500).json({ error: error.message, models: [] });
@@ -247,10 +250,13 @@ app.get("/api/health", async (req, res) => {
   try {
     // Try to connect to LM Studio
     const modelsList = await openai.models.list();
-    const models = modelsList.data.map(model => ({
-      id: model.id,
-      name: model.id.split('/').pop() || model.id,
-    }));
+    const models = modelsList.data
+      // Filter out embedding models
+      .filter(model => !model.id.toLowerCase().includes('embed'))
+      .map(model => ({
+        id: model.id,
+        name: model.id.split('/').pop() || model.id,
+      }));
     res.json({
       status: "ok",
       lmStudioConnected: true,
